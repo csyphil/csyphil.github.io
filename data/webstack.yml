@@ -181,22 +181,22 @@
       logo: deepseek.webp
       url: https://chat.deepseek.com/
       description: 探索未至之境
-    - title: 豆包
-      logo: doubao.webp
-      url: https://www.doubao.com/chat/
-      description: 字节跳动旗下AI智能助手
     - title: 智谱·清言
       logo: qingyan.webp
       url: https://chatglm.cn/
       description: 让想象力化为生产力
+    - title: 豆包
+      logo: doubao.webp
+      url: https://www.doubao.com/chat/
+      description: 字节跳动旗下AI智能助手
     - title: 元宝
       logo: txyb.webp
       url: https://yuanbao.tencent.com/
       description: 腾讯旗下全能AI助手
-    - title: 文心
-      logo: wenxin.webp
-      url: https://wenxin.baidu.com/
-      description: 办公学习一站解决
+    - title: 法睿
+      logo: tongyi.webp
+      url: https://farui.aliyun.com/farui/v1
+      description: 安全可信的法律助手
     - title: AI工具箱导航
       logo: amz123.webp
       url: https://www.amz123.com/ai
@@ -225,10 +225,6 @@
       logo: sora2.webp
       url: https://sora2.com/zh
       description: Sora是一个可以根据文本指令创建现实和富有想象力的场景的AI模型
-    - title: 法睿
-      logo: tongyi.webp
-      url: https://farui.aliyun.com/farui/v1
-      description: 安全可信的法律助手
     - title: Midjourney
       logo: midjourney.webp
       url: https://www.midjourney.com/home
@@ -347,26 +343,6 @@
       logo: hyperliquid.webp
       url: https://app.hyperliquid.xyz/trade
       description: 一个完全链上的开放金融系统
-    - title: Kraken
-      logo: kraken.webp
-      url: https://www.kraken.com/zh-cn
-      description: 安全的买入和卖出加密货币
-    - title: NEXO
-      logo: nexo.webp
-      url: https://nexo.com/zh
-      description: 赚息、借款、消费。 一站式尽在 Nexo。
-    - title: N26
-      logo: n26.webp
-      url: https://n26.com/en-eu
-      description: 第一家让你爱上的德国银行
-    - title: iFAST
-      logo: ifast.webp
-      url: https://www.ifastgb.com/zh/home
-      description: 连接您与世界的英国数字银行
-    - title: 众安银行
-      logo: za.webp
-      url: https://bank.za.group/
-      description: 香港第一数字银行
     - title: Jupiter
       logo: jupiter.webp
       url: https://jup.ag/
@@ -1093,6 +1069,18 @@
       logo: mybank.webp
       url: https://www.mybank.cn/
       description: 网商银行，无微不至
+    - title: 汇丰香港
+      logo: hsbc.webp
+      url: https://www.hsbc.com.hk/zh-cn/
+      description: 环球金融，地方智慧
+    - title: 恒生银行
+      logo: hangseng.webp
+      url: https://www.hangseng.com/zh-cn/home/
+      description: 恒久·恒新
+    - title: 众安银行
+      logo: za.webp
+      url: https://bank.za.group/
+      description: 香港第一数字银行
     - title: Wise
       logo: wise.webp
       url: https://wise.com/
@@ -1101,10 +1089,18 @@
       logo: paypal.webp
       url: https://www.paypal.com/c2/home
       description: 安全海淘国际支付平台
-    - title: 汇丰香港
-      logo: hsbc.webp
-      url: https://www.hsbc.com.hk/zh-cn/
-      description: 环球金融，地方智慧
+    - title: NEXO
+      logo: nexo.webp
+      url: https://nexo.com/zh
+      description: 赚息、借款、消费。 一站式尽在 Nexo。
+    - title: N26
+      logo: n26.webp
+      url: https://n26.com/en-eu
+      description: 第一家让你爱上的德国银行
+    - title: iFAST
+      logo: ifast.webp
+      url: https://www.ifastgb.com/zh/home
+      description: 连接您与世界的英国数字银行
     - title: 工商银行
       logo: icbc.webp
       url: https://www.icbc.com.cn/icbc/
