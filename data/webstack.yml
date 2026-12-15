@@ -115,14 +115,6 @@
       logo: epic.webp
       url: https://store.epicgames.com/zh-CN/
       description: Epic游戏商城
-    - title: LOL攻略中心
-      logo: lol.webp
-      url: https://101.qq.com/#/hero-rank-fight
-      description: 英雄联盟攻略中心
-    - title: NGA玩家社区
-      logo: nga.webp
-      url: https://bbs.nga.cn/
-      description: 精英玩家俱乐部
     - title: 盘搜VIP
       logo: pansou.webp
       url: https://www.pansou.vip/
@@ -669,18 +661,14 @@
           logo: aboutppt.webp
           url: https://www.aboutppt.com/
           description: 演示设计网址导航
-        - title: PPT资源导航
-          logo: hippter.webp
-          url: https://www.hippter.com/
-          description: PPT图表等设计素材免费下载
-        - title: 优设导航
-          logo: uisdc.webp
-          url: https://hao.uisdc.com/
-          description: 百万设计师都在用的优设导航
         - title: 1PPT
           logo: 1ppt.webp
           url: https://www.1ppt.com/
           description: 第一PPT
+        - title: 优设导航
+          logo: uisdc.webp
+          url: https://hao.uisdc.com/
+          description: 百万设计师都在用的优设导航
         - title: 稿定设计
           url: https://www.gaoding.com
           logo: gaoding.webp
@@ -849,21 +837,6 @@
           logo: itellyou.webp
           url: https://next.itellyou.cn/
           description: 微软非官方资源站
-        - title: IP墙检测
-          logo: toolsdaquan.webp
-          url: https://www.toolsdaquan.com/ipcheck/
-        - title: IP Address
-          logo: ipaddress.webp
-          url: https://www.ipaddress.com/
-          description: What's my IP ？
-        - title: IP125.COM 
-          logo: ip125.com.webp
-          url: https://ip125.com/
-          description: 查询我的IP地址|国内外IP查询|WebRTC Leak Test……
-        - title: IPSuper
-          logo: ipsuper.webp
-          url: https://ipsuper.com/
-          description: IP风险信息聚合查询
         - title: DNS Leak Test
           logo: dnsleaktest.webp
           url: https://browserleaks.com/dns
@@ -872,26 +845,34 @@
           logo: ipleak.webp
           url: https://ipleak.net/
           description: IP/DNS检测
-        - title: IP.SB  
-          logo: ip.sb.webp
-          url: https://ip.sb/
-          description: IP Address Lookup/IPv4/IPv6
-        - title: Ping0.CC 
-          logo: ping0.cc.webp
-          url: https://ping0.cc/
-          description: 高精度IP地址归属地查询-IP风控值查询-原生IP查询……
+        - title: IP125.COM 
+          logo: ip125.com.webp
+          url: https://ip125.com/
+          description: 查询我的IP地址|国内外IP查询|WebRTC Leak Test……
         - title: IPCheck.ing 
           logo: ipcheck.webp
           url: https://ipcheck.ing/
           description: 查看我的IP地址及归属地
-        - title: IPpure
-          logo: ippure.webp
-          url: https://ippure.com/
-          description: IP地址信息和纯净度检测
-        - title: IPLark
+        - title: IP Lark
           logo: iplark.webp
           url: https://iplark.com/
           description: 查看本机IP地址-我的IP归属地
+        - title: IP Pure
+          logo: ippure.webp
+          url: https://ippure.com/
+          description: IP地址信息和纯净度检测
+        - title: IP.SB  
+          logo: ip.sb.webp
+          url: https://ip.sb/
+          description: IP Address Lookup/IPv4/IPv6
+        - title: IP Super
+          logo: ipsuper.webp
+          url: https://ipsuper.com/
+          description: IP风险信息聚合查询
+        - title: Ping0.CC 
+          logo: ping0.cc.webp
+          url: https://ping0.cc/
+          description: 高精度IP地址归属地查询-IP风控值查询-原生IP查询……
         - title: W.is 
           logo: wis.webp
           url: https://w.is/
@@ -907,27 +888,16 @@
 - taxonomy: 工具资源
   icon: fa-solid fa-folder-open
   list: 
-    - term: 软件资源
+    - term: 资源网站
       links:
-      - title: 果核剥壳
-        logo: ghxi.webp
-        url: https://www.ghxi.com/
-        description: 互联网的净土
-      - title: 423Down
-        logo: 423down.webp
-        url: https://www.423down.com/
-        description: 更新快、专注去广告类软件输出10年、个人IP品牌软件分享站
-      - title: AMD驱动下载
-        logo: amd.webp
-        url: https://www.amd.com/zh-cn/support/download/drivers.html
-      - title: Intel驱动下载
-        logo: intel.webp
-        url: https://www.intel.cn/content/www/cn/zh/download-center/home.html
-      - title: Nvidia驱动下载
-        logo: nvidia.webp
-        url: https://www.nvidia.cn/Download/index.aspx?lang=cn
-    - term: 资源导航
-      links:
+        - title: 果核剥壳
+          logo: ghxi.webp
+          url: https://www.ghxi.com/
+          description: 互联网的净土
+        - title: 423Down
+          logo: 423down.webp
+          url: https://www.423down.com/
+          description: 更新快、专注去广告类软件输出10年、个人IP品牌软件分享站
         - title: iMyShare
           logo: imyshare.webp
           url: https://imyshare.com/
