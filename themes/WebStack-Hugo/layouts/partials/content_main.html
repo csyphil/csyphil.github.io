@@ -1,8 +1,10 @@
 <div id="content" class="content-site customize-site">
     {{ range hugo.Data.webstack }}
+        {{ $category := .taxonomy }}
         {{/* 普通分类也作为一个分组，保持与侧栏相同的锚点。 */}}
         {{ range (.list | default (slice .)) }}
             {{ $name := .term | default .taxonomy }}
+            <section class="site-group" data-category="{{ $category }}">
             <div class="d-flex flex-fill">
                 <h4 class="text-gray text-lg mb-4">
                     <i class="site-tag fa-solid fa-tag icon-lg mr-1" id="{{ md5 $name }}"></i>
@@ -45,6 +47,7 @@
                 {{ end }}
             </div>
             <br />
+            </section>
         {{ end }}
     {{ end }}
 </div>

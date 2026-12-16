@@ -149,6 +149,123 @@
         }
     );
 
+    // 仅在第一次站内查询时读取现有卡片，后续输入直接复用索引。
+    const topField = document.getElementById('search-text');
+    const modalField = document.getElementById('m_search-text');
+    const summary = document.getElementById('local-summary');
+    const suggestions = document.getElementById('local-suggestions');
+    let localMode = false;
+    let localIndex;
+
+    function normalizeText(value) {
+        return value.normalize('NFKC').toLowerCase().trim();
+    }
+
+    function buildIndex() {
+        return Array.from(document.querySelectorAll('#content .site-group'), group => {
+            const section = group.querySelector('h4').textContent.trim();
+            const categories = group.dataset.category + ' ' + section;
+            const cards = Array.from(group.querySelectorAll('.url-card'), card => {
+                const link = card.querySelector('a.card');
+                const title = link.querySelector('strong').textContent.trim();
+                const hint = link.querySelector('p').textContent;
+                const text = normalizeText([title, link.hostname, hint, categories].join(' '));
+                const ai = text.includes('人工智能') || /(^|[^a-z])ai([^a-z]|$)/.test(text);
+                const mail = normalizeText(title).includes('mail') ? ' 邮箱' : '';
+                return {card, title, link, section, ai, text: text + mail};
+            });
+            return {group, cards};
+        });
+    }
+
+    function findSites(value, updatePage) {
+        const query = normalizeText(value);
+        if (!localIndex && !query) return [];
+        if (!localIndex) localIndex = buildIndex();
+        const terms = query ? query.split(/\s+/) : [];
+        const matches = [];
+        for (const {group, cards} of localIndex) {
+            const before = matches.length;
+            for (const site of cards) {
+                const match = terms.every(word => word === 'ai' ? site.ai : site.text.includes(word));
+                if (match) matches.push(site);
+                if (updatePage) site.card.hidden = !match;
+            }
+            if (updatePage) group.hidden = !!query && matches.length === before;
+        }
+        return matches;
+    }
+
+    function filterPage(value) {
+        const count = findSites(value, true).length;
+        summary.hidden = !value.trim();
+        summary.querySelector('span').textContent = summary.hidden ? '' :
+            count ? '找到 ' + count + ' 个网站' : '没有匹配的网站，试试其他关键词';
+    }
+
+    // 弹窗先展示候选，按回车才筛选页面，避免打字时滚动位置跳动。
+    function suggest(value) {
+        suggestions.replaceChildren();
+        suggestions.hidden = !value.trim();
+        if (suggestions.hidden) return;
+        const matches = findSites(value, false);
+        const label = document.createElement('div');
+        label.className = 'text-muted text-sm mb-2';
+        label.textContent = matches.length
+            ? '找到 ' + matches.length + ' 个网站，按回车在首页查看'
+            : '没有匹配的网站，试试其他关键词';
+        suggestions.append(label);
+        for (const site of matches.slice(0, 5)) {
+            const link = document.createElement('a');
+            link.href = site.link.href;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.className = 'd-block text-truncate py-1';
+            link.textContent = site.title + ' · ' + site.section;
+            suggestions.append(link);
+        }
+    }
+
+    function clearFilter() {
+        topField.value = modalField.value = '';
+        filterPage('');
+        suggest('');
+    }
+
+    if (topField && modalField && summary && suggestions) {
+        for (const field of [topField, modalField]) {
+            const refresh = () => {
+                if (!localMode) return;
+                if (field === topField) filterPage(field.value);
+                else suggest(field.value);
+            };
+            field.addEventListener('input', event => {
+                if (!event.isComposing) refresh();
+            });
+            field.addEventListener('compositionend', refresh);
+            field.addEventListener('keydown', event => {
+                if (!localMode || event.key !== 'Escape' || !field.value || event.isComposing) return;
+                event.preventDefault();
+                event.stopPropagation();
+                field.value = '';
+                refresh();
+            });
+        }
+        summary.querySelector('button').addEventListener('click', () => {
+            clearFilter();
+            topField.focus();
+        });
+        // 在侧栏计算锚点坐标之前恢复所有分类。
+        document.addEventListener('click', event => {
+            if (localMode && !summary.hidden && event.target.closest('a.smooth')) clearFilter();
+        }, true);
+        $('#search-modal').on('show.bs.modal', () => {
+            if (!localMode) return;
+            modalField.value = topField.value;
+            suggest(modalField.value);
+        });
+    }
+
     // 两个入口共用同一搜索引擎，分类直接从对应的单选框推导。
     function selectEngine(id) {
         const choices = Array.from(document.querySelectorAll('.search-group input[type="radio"]'));
@@ -156,6 +273,9 @@
             || choices.find(input => input.name === 'type' && input.defaultChecked)
             || choices.find(input => input.name === 'type');
         if (!current) return;
+        const nextLocal = current.value === '#local';
+        if (localMode && !nextLocal) clearFilter();
+        localMode = nextLocal;
 
         for (const input of choices) {
             if (input.id !== current.id && input.id !== 'm_' + current.id) continue;
@@ -191,7 +311,13 @@
         } catch {
             // 只在本页保持选择。
         }
-        this.closest('.s-search').querySelector('.search-key').select();
+        const field = this.closest('.s-search').querySelector('.search-key');
+        if (localMode) {
+            if (field === topField) filterPage(field.value);
+            else suggest(field.value);
+        }
+        field.focus();
+        field.select();
     });
 
     $(document).on('submit', '.super-search-fm', function(event) {
@@ -199,6 +325,17 @@
         const query = this.querySelector('.search-key').value.trim();
         if (!query) return;
         const engine = this.closest('.s-search').querySelector('.search-group input:checked');
+        if (engine && engine.value === '#local') {
+            const show = () => {
+                topField.value = query;
+                filterPage(query);
+                window.scrollTo(0, 0);
+                topField.focus({preventScroll: true});
+            };
+            if (this.contains(modalField)) $('#search-modal').one('hidden.bs.modal', show).modal('hide');
+            else show();
+            return;
+        }
         if (engine) window.open(engine.value + encodeURIComponent(query), '_blank', 'noopener');
     });
 

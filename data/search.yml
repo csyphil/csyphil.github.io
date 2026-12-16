@@ -8,6 +8,10 @@
       name: "Google"
       url: "https://www.google.com/search?q="
       hint: "Do the right thing"
+    - id: local
+      name: "本站"
+      url: "#local"
+      hint: "搜索名称、域名或分类，空格可组合关键词"
     - id: baidu
       name: "百度"
       url: "https://www.baidu.com/s?wd="

@@ -5,6 +5,7 @@
                 <div id="search" class="s-search mx-auto my-4">
                     {{ partial "search_panel.html" (dict "modal" true) }}
                 </div>
+                <div id="local-suggestions" class="px-3 pb-2" aria-live="polite" hidden></div>
             </div>
             <div style="position: absolute;bottom: -40px;width: 100%;text-align: center;">
                 <a href="javascript:" aria-label="关闭搜索" data-dismiss="modal"><i class="fa-solid fa-circle-xmark fa-2x" style="color: #fff;"></i></a>
