@@ -153,7 +153,8 @@
     function selectEngine(id) {
         const choices = Array.from(document.querySelectorAll('.search-group input[type="radio"]'));
         const current = choices.find(input => input.id === id && input.name === 'type')
-            || choices.find(input => input.id === 'type-baidu');
+            || choices.find(input => input.name === 'type' && input.defaultChecked)
+            || choices.find(input => input.name === 'type');
         if (!current) return;
 
         for (const input of choices) {
@@ -167,7 +168,6 @@
             root.querySelectorAll('.s-type-list label').forEach(label => {
                 label.classList.toggle('active', group.classList.contains(label.dataset.id));
             });
-            root.querySelector('.super-search-fm').action = input.value;
             root.querySelector('.search-key').placeholder = input.dataset.placeholder;
         }
         toTarget($(".s-type-list.big"));
@@ -194,15 +194,12 @@
         this.closest('.s-search').querySelector('.search-key').select();
     });
 
-    $(document).on("submit",".super-search-fm",function(){
-        var key = encodeURIComponent($(this).find(".search-key").val());
-
-        if(key == ""){
-            return false;
-        }
-
-        window.open($(this).attr("action") + key);
-        return false;
+    $(document).on('submit', '.super-search-fm', function(event) {
+        event.preventDefault();
+        const query = this.querySelector('.search-key').value.trim();
+        if (!query) return;
+        const engine = this.closest('.s-search').querySelector('.search-group input:checked');
+        if (engine) window.open(engine.value + encodeURIComponent(query), '_blank', 'noopener');
     });
 
 })(jQuery);

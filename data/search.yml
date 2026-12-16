@@ -1,0 +1,78 @@
+# 顶部和弹窗共用。保留已有 id，以便识别浏览器记住的选择。
+# url 为搜索词之前的完整地址。每组第一项是点击分类时选中的引擎。
+
+- id: group-a
+  name: 常用
+  engines:
+    - id: google
+      name: "Google"
+      url: "https://www.google.com/search?q="
+      hint: "Do the right thing"
+    - id: baidu
+      name: "百度"
+      url: "https://www.baidu.com/s?wd="
+      hint: "百度一下，你就知道"
+    - id: bing
+      name: "必应"
+      url: "https://cn.bing.com/search?q="
+      hint: "快乐搜索，有求必应"
+    - id: ghbk
+      name: "软件"
+      url: "https://www.ghxi.com/?s="
+      hint: "果核剥壳 | 搜索绿色软件"
+
+- id: group-b
+  name: 社区
+  engines:
+    - id: zhihu
+      name: "知乎"
+      url: "https://www.zhihu.com/search?type=content&q="
+      hint: "有问题，就会有答案"
+    - id: xhs
+      name: "小红书"
+      url: "https://www.xiaohongshu.com/search_result?keyword="
+      hint: "你的生活指南"
+    - id: weixin
+      name: "微信"
+      url: "https://weixin.sogou.com/weixin?type=2&query="
+      hint: "搜狗 | 微信文章搜索"
+    - id: weibo
+      name: "微博"
+      url: "https://s.weibo.com/weibo/"
+      hint: "随时随地发现新鲜事！"
+    - id: douban
+      name: "豆瓣"
+      url: "https://www.douban.com/search?q="
+      hint: "汇聚一亿人生活趣味"
+
+- id: group-c
+  name: 生活
+  engines:
+    - id: taobao
+      name: "淘宝"
+      url: "https://s.taobao.com/search?q="
+      hint: "淘宝·太好逛了吧！"
+    - id: jd
+      name: "京东"
+      url: "https://search.jd.com/Search?keyword="
+      hint: "京东·不负每一份热爱"
+    - id: tmall
+      name: "天猫"
+      url: "https://s.taobao.com/search?fromTmallRedirect=true&q="
+      hint: "理想生活上天猫"
+    - id: kd100
+      name: "快递100"
+      url: "https://kuaidi100.com/?nu="
+      hint: "请输入快递单号"
+    - id: drug
+      name: "国药查询"
+      url: "https://www.dayi.org.cn/search?keyword="
+      hint: "请输入您要查询的疾病、症状、医院、医生、药品 | 中国医药信息查询平台"
+    - id: dingxiang
+      name: "丁香用药"
+      url: "https://drugs.dxy.cn/pc/search?keyword="
+      hint: "丁香园·搜索疾病、指南、药品"
+    - id: gjkd
+      name: "国际快件"
+      url: "https://t.17track.net/zh-cn#nums="
+      hint: "请输入国际快递单号"

@@ -1,0 +1,5 @@
+<form action="https://www.google.com/search" method="get" target="_blank" rel="noopener" class="super-search-fm">
+    <input type="text" name="q" id="{{ if .modal }}m_{{ end }}search-text" aria-label="搜索关键词"
+           class="form-control smart-tips search-key" placeholder="输入关键字搜索" style="outline:0" autocomplete="off">
+    <button{{ if not .modal }} class="submit"{{ end }} type="submit" aria-label="搜索"><i class="fa-solid fa-magnifying-glass"></i></button>
+</form>

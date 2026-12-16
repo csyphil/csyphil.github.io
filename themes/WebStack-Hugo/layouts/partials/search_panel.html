@@ -1,0 +1,41 @@
+{{ $prefix := cond .modal "m_" "" }}
+{{ $radio := cond .modal "type2" "type" }}
+{{ $groups := hugo.Data.search }}
+{{ if .modal }}
+<div id="search-list" class="hide-type-list">
+{{ else }}
+<div id="search-list-menu" class="hide-type-list">
+{{ end }}
+    <div class="s-type{{ if not .modal }} text-center{{ end }}">
+        {{ if .modal }}<span></span>{{ end }}
+        <div class="s-type-list{{ if not .modal }} big{{ end }}">
+            {{ if not .modal }}
+            <div class="anchor" style="position: absolute; left: 50%; opacity: 0;"></div>
+            {{ end }}
+            {{ range $groups }}
+                {{ if .engines }}
+                    {{ $first := index .engines 0 }}
+                    <label for="{{ $prefix }}type-{{ $first.id }}" data-id="{{ .id }}">{{ if $.modal }}{{ .name }}{{ else }}<span>{{ .name }}</span>{{ end }}</label>
+                {{ end }}
+            {{ end }}
+        </div>
+    </div>
+{{ if not .modal }}
+</div>
+{{ partial "search_form.html" . }}
+<div id="search-list" class="hide-type-list">
+{{ end }}
+    {{ range $groups }}
+    <div class="search-group {{ .id }}">
+        {{ if $.modal }}<span class="type-text text-muted">{{ .name }}</span>{{ end }}
+        <ul class="search-type">
+            {{ range .engines }}
+            <li><input hidden type="radio" name="{{ $radio }}" id="{{ $prefix }}type-{{ .id }}"
+                       value="{{ .url }}" data-placeholder="{{ .hint }}"{{ if eq .id "google" }} checked{{ end }}>
+                <label for="{{ $prefix }}type-{{ .id }}"><span class="text-muted">{{ .name }}</span></label></li>
+            {{ end }}
+        </ul>
+    </div>
+    {{ end }}
+</div>
+{{ if .modal }}{{ partial "search_form.html" . }}{{ end }}
