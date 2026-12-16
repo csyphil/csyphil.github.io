@@ -11,16 +11,6 @@ var theme = {
 <script type='text/javascript' src='{{ relURL "assets/js/app-mini.js" }}?v=3' id='appmini-js'></script>
 <script>
     $(document).ready(() => {
-        const $body = $('body');
-        const $modeToggle = $('#mode-toggle');
-        const $modeIcon = $modeToggle.find('.mode-ico');
-        // 初始化
-        autoSwitchMode();
-        updateMode();
-
-        // 点击按钮切换模式
-        $modeToggle.on('click', () => toggleMode());
-
         // 打开搜索弹窗后自动聚焦
         $('#search-modal').on('shown.bs.modal', function(){
             $('#m_search-text').focus();
@@ -68,29 +58,6 @@ var theme = {
                 }, 500, 'swing');
             }
         });
-
-        // 更新模式相关的样式和元素
-        function updateMode() {
-            const isNightMode = $body.hasClass('io-black-mode');
-            $modeIcon
-            .removeClass('fa-moon fa-sun')
-            .addClass(isNightMode ? 'fa-sun' : 'fa-moon');
-        }
-
-        // 切换模式（夜间模式和白天模式）
-        function toggleMode() {
-            const isNightMode = !$body.hasClass('io-black-mode');
-            $body.toggleClass('io-black-mode', isNightMode).toggleClass('io-grey-mode', !isNightMode);
-            updateMode();
-        }
-
-        // 自动切换模式函数
-        function autoSwitchMode() {
-            const currentHour = new Date().getHours();
-            const isNightMode = currentHour >= 18 || currentHour < 6;
-            $body.toggleClass('io-black-mode', isNightMode).toggleClass('io-grey-mode', !isNightMode);
-            updateMode();
-        }
     });
 </script>
 </html>

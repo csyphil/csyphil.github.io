@@ -71,3 +71,56 @@ footer.main-footer .footer-text a:hover {
     /* 配合你的 Webp 格式图标，预留平滑的圆角 */
     border-radius: 8px;
 }
+
+/* 外观菜单在原有按钮左侧展开。 */
+#footer-tools { z-index: 1030; }
+#appearance-panel {
+    --surface: #fff;
+    --ink: #24282c;
+    --active: #086955;
+    --tint: #e6f6f1;
+    position: absolute;
+    right: calc(100% + 8px);
+    bottom: 4px;
+    width: 178px;
+    max-width: calc(100vw - 84px);
+    max-height: calc(100vh - 52px);
+    overflow: auto;
+    padding: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid rgba(120, 130, 140, .18);
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .17);
+}
+.io-black-mode #appearance-panel {
+    --surface: #272a2d;
+    --ink: #e1e5e8;
+    --active: #66e3be;
+    --tint: #203e38;
+}
+#appearance-panel button {
+    display: grid;
+    grid-template-columns: 18px 1fr 14px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+}
+#appearance-panel button:hover { background: rgba(128, 128, 128, .12); }
+#appearance-panel button[aria-pressed="true"] { background: var(--tint); color: var(--active); }
+#appearance-panel button:not([aria-pressed="true"]) .fa-check { visibility: hidden; }
+#appearance-panel i { text-align: center; }
+#appearance-panel small { display: block; font-size: 11px; opacity: .85; }
+#appearance-panel button:focus-visible, #mode-toggle:focus-visible {
+    outline: 2px solid #20c997;
+    outline-offset: -2px;
+}

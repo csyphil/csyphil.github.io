@@ -1,0 +1,110 @@
+{{/* 首屏先确定背景和主题类，不等待外部样式表、图标或 jQuery。 */}}
+<script>
+(() => {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
+    const key = 'xilan.appearance';
+    const validMode = value => ['auto', 'system', 'light', 'dark'].includes(value) ? value : 'auto';
+    let mode = 'auto';
+    let timer;
+    let picker;
+
+    function restore() {
+        try {
+            mode = validMode(localStorage.getItem(key));
+        } catch {
+            // 浏览器禁用存储时保留本页选择。
+        }
+        apply();
+    }
+
+    function apply() {
+        clearTimeout(timer);
+        const now = new Date();
+        const hour = now.getHours();
+        const dark = mode === 'auto' ? hour < 6 || hour >= 18
+            : mode === 'system' ? system.matches : mode === 'dark';
+
+        root.classList.toggle('io-black-mode', dark);
+        root.classList.toggle('io-grey-mode', !dark);
+        meta.content = dark ? '#1b1d1f' : '#d8d8d8';
+
+        if (mode === 'auto') {
+            const next = new Date(now.getTime());
+            // 本地时间的下一个 06:00 或 18:00，30 表示次日 06:00。
+            next.setHours(hour < 6 ? 6 : hour < 18 ? 18 : 30, 0, 0, 0);
+            timer = setTimeout(apply, next - now);
+        }
+        if (picker) picker(dark);
+    }
+
+    restore();
+
+    const systemChanged = () => { if (mode === 'system') apply(); };
+    if (system.addEventListener) system.addEventListener('change', systemChanged);
+    else system.addListener(systemChanged);
+
+    window.addEventListener('storage', event => {
+        if (event.key === key || event.key === null) restore();
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+    window.addEventListener('focus', apply);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) apply(); });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const button = document.getElementById('mode-toggle');
+        const panel = document.getElementById('appearance-panel');
+        if (!button || !panel) return;
+        const choices = Array.from(panel.querySelectorAll('[data-mode]'));
+        picker = dark => {
+            for (const choice of choices) {
+                const active = choice.dataset.mode === mode;
+                choice.setAttribute('aria-pressed', String(active));
+                if (active) {
+                    button.title = '外观 · ' + choice.dataset.label;
+                    button.setAttribute('aria-label', button.title);
+                }
+            }
+            button.querySelector('i').className = 'mode-ico fa-solid ' + (dark ? 'fa-moon' : 'fa-sun');
+        };
+        apply();
+
+        function toggle(open) {
+            panel.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+            if (open) panel.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
+        }
+        button.addEventListener('click', () => toggle(panel.hidden));
+        for (const choice of choices) {
+            choice.addEventListener('click', () => {
+                mode = choice.dataset.mode;
+                try { localStorage.setItem(key, mode); } catch { /* 仅本页生效 */ }
+                apply();
+                toggle(false);
+                button.focus({preventScroll: true});
+            });
+        }
+        document.addEventListener('keydown', event => {
+            if (!panel.hidden && event.key === 'Escape') {
+                event.preventDefault();
+                toggle(false);
+                button.focus({preventScroll: true});
+            }
+        });
+        function closeOutside(event) {
+            if (!panel.hidden && !panel.contains(event.target) && !button.contains(event.target)) toggle(false);
+        }
+        document.addEventListener('click', closeOutside);
+        document.addEventListener('focusin', closeOutside);
+    });
+})();
+</script>
+<style>
+    html.io-grey-mode { background-color: #d8d8d8; color-scheme: light; }
+    html.io-black-mode, html.io-black-mode body {
+        background-color: #1b1d1f;
+        color: #c6c9cf;
+        color-scheme: dark;
+    }
+</style>
