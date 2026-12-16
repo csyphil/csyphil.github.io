@@ -149,69 +149,49 @@
         }
     );
 
-    function intoSearch(){
-        if(window.localStorage.getItem("searchlist")){
-            $(".hide-type-list input#"+window.localStorage.getItem("searchlist")).prop('checked',true);
-            $(".hide-type-list input#m_"+window.localStorage.getItem("searchlist")).prop('checked',true);
-        }
+    // 两个入口共用同一搜索引擎，分类直接从对应的单选框推导。
+    function selectEngine(id) {
+        const choices = Array.from(document.querySelectorAll('.search-group input[type="radio"]'));
+        const current = choices.find(input => input.id === id && input.name === 'type')
+            || choices.find(input => input.id === 'type-baidu');
+        if (!current) return;
 
-        if(window.localStorage.getItem("searchlistmenu")){
-            $('.s-type-list.big label').removeClass('active');
-            $(".s-type-list [data-id="+window.localStorage.getItem("searchlistmenu")+"]").addClass('active');
+        for (const input of choices) {
+            if (input.id !== current.id && input.id !== 'm_' + current.id) continue;
+            input.checked = true;
+            const root = input.closest('.s-search');
+            const group = input.closest('.search-group');
+            root.querySelectorAll('.search-group').forEach(item => {
+                item.classList.toggle('s-current', item === group);
+            });
+            root.querySelectorAll('.s-type-list label').forEach(label => {
+                label.classList.toggle('active', group.classList.contains(label.dataset.id));
+            });
+            root.querySelector('.super-search-fm').action = input.value;
+            root.querySelector('.search-key').placeholder = input.dataset.placeholder;
         }
-
         toTarget($(".s-type-list.big"));
-
-        $('.hide-type-list .s-current').removeClass("s-current");
-        $('.hide-type-list input:radio[name="type"]:checked').parents(".search-group").addClass("s-current");
-        $('.hide-type-list input:radio[name="type2"]:checked').parents(".search-group").addClass("s-current");
-
-        $(".super-search-fm").attr(
-            "action",
-            $('.hide-type-list input:radio:checked').val()
-        );
-
-        $(".search-key").attr(
-            "placeholder",
-            $('.hide-type-list input:radio:checked').data("placeholder")
-        );
-
-        if(window.localStorage.getItem("searchlist") == 'type-zhannei'){
-            $(".search-key").attr("zhannei","true");
-        }
     }
 
-    $(document).on('click','.s-type-list label',function(){
-        $('.s-type-list.big label').removeClass('active');
-        $(this).addClass('active');
-        window.localStorage.setItem("searchlistmenu",$(this).data("id"));
-
-        var parent = $(this).parents(".s-search");
-        parent.find('.search-group').removeClass("s-current");
-        parent.find('#'+$(this).attr("for")).parents(".search-group").addClass("s-current");
-
-        toTarget($(this).parents(".s-type-list"));
-    });
-
-    $('.hide-type-list .search-group input').on('click',function(){
-        var parent = $(this).parents(".s-search");
-
-        window.localStorage.setItem(
-            "searchlist",
-            $(this).attr("id").replace("m_","")
-        );
-
-        parent.children(".super-search-fm").attr("action",$(this).val());
-        parent.find(".search-key").attr("placeholder",$(this).data("placeholder"));
-
-        if($(this).attr('id') == "type-zhannei" || $(this).attr('id') == "m_type-zhannei"){
-            parent.find(".search-key").attr("zhannei","true");
-        }else{
-            parent.find(".search-key").attr("zhannei","");
+    function intoSearch() {
+        let saved;
+        try {
+            saved = window.localStorage.getItem('searchlist');
+        } catch {
+            // 禁用本地存储时仍可使用搜索。
         }
+        selectEngine(saved);
+    }
 
-        parent.find(".search-key").select();
-        parent.find(".search-key").focus();
+    $('.hide-type-list .search-group input').on('click', function() {
+        const id = this.id.replace(/^m_/, '');
+        selectEngine(id);
+        try {
+            window.localStorage.setItem('searchlist', id);
+        } catch {
+            // 只在本页保持选择。
+        }
+        this.closest('.s-search').querySelector('.search-key').select();
     });
 
     $(document).on("submit",".super-search-fm",function(){

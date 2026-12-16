@@ -1,42 +1,31 @@
 <div id="content" class="content-site customize-site">
     {{ range hugo.Data.webstack }}
-        {{ if .list }}
-            {{ range .list }}
-	    <!--正文网址导航--》
-            <!-- {{ .term }} -->
+        {{/* 普通分类也作为一个分组，保持与侧栏相同的锚点。 */}}
+        {{ range (.list | default (slice .)) }}
+            {{ $name := .term | default .taxonomy }}
             <div class="d-flex flex-fill">
                 <h4 class="text-gray text-lg mb-4">
-                    <i class="site-tag fa-solid fa-tag icon-lg mr-1" id="{{ md5 .term }}"></i>
-                    {{ .term }}
+                    <i class="site-tag fa-solid fa-tag icon-lg mr-1" id="{{ md5 $name }}"></i>
+                    {{ $name }}
                 </h4>
             </div>
-            <!--获取内容列表-->
             <div class="row">
                 {{ range .links }}
-                <div class="url-card col-6  col-sm-6 col-md-4 col-xl-5a col-xxl-6a">
+                {{ $src := .logo }}
+                {{ if not (findRE "(?i)^https?://" $src) }}
+                    {{ $src = relURL (printf "%s/%s" $.Site.Params.logosPath $src) }}
+                {{ end }}
+                <div class="url-card col-6 col-sm-6 col-md-4 col-xl-5a col-xxl-6a">
                     <div class="url-body default">
-                        <a href="{{ .url }}" target="_blank" data-id="" data-url="{{ .url }}" 
-                        class="card no-c mb-4" data-toggle="tooltip" data-placement="bottom" data-original-title="{{ .description }}">
+                        <a href="{{ .url }}" target="_blank" rel="noopener" data-id="" data-url="{{ .url }}"
+                           class="card no-c mb-4" data-toggle="tooltip" data-placement="bottom" data-original-title="{{ .description }}">
                             <div class="card-body">
                                 <div class="url-content d-flex align-items-center">
                                     <div class="url-img mr-2 d-flex align-items-center justify-content-center">
-                                        {{ if findRE "http.*?(.|\n)*?" .logo }}
-					    {{ if $.Site.Params.defaultLogo }}
-					    <img   src="{{ .logo }}" 
-                                                onerror="javascript:this.src='{{ $.Site.Params.defaultLogo }}'" alt="{{ .title }}">
-					    {{ else }}
-                                            <img   src="{{ .logo }}" 
-                                                onerror="javascript:this.src='{{ .logo }}'" alt="{{ .title }}">
-					    {{ end }}
-                                        {{ else }}
-					    {{ if $.Site.Params.defaultLogo }}
-                                            <img   src="{{ $.Site.Params.logosPath }}/{{ .logo }}" 
-                                                onerror="javascript:this.src='{{ $.Site.Params.defaultLogo }}'" alt="{{ .title }}">
-					    {{ else }}
-                                            <img   src="{{ $.Site.Params.logosPath }}/{{ .logo }}" 
-                                                onerror="javascript:this.src='{{ $.Site.Params.logosPath }}/{{ .logo }}'" alt="{{ .title }}">
-					    {{ end }}
-                                        {{ end }}
+                                        <img src="{{ $src }}" width="64" height="64" loading="lazy" decoding="async" alt=""
+                                            {{ with $.Site.Params.defaultLogo }}
+                                            data-fallback="{{ relURL . }}" onerror="this.onerror=null;this.src=this.dataset.fallback"
+                                            {{ end }}>
                                     </div>
                                     <div class="url-info flex-fill">
                                         <div class="text-sm overflowClip_1">
@@ -48,64 +37,7 @@
                             </div>
                         </a>
                         <a href="{{ .url }}" class="togo text-center text-muted is-views" data-id="689"
-                            data-toggle="tooltip" data-placement="right" title="直达" rel="nofollow">
-                            <i class="fa-solid fa-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-                {{ end }}
-            </div><!--end row-->
-            <br />
-            <!--END {{ .term }} -->
-            {{ end }}
-        {{ else }}
-	    <!--常用推荐-->
-            <!-- {{ .taxonomy }} -->
-            <div class="d-flex flex-fill">
-                <h4 class="text-gray text-lg mb-4">
-                    <i class="site-tag fa-solid fa-tag icon-lg mr-1" id="{{ md5 .taxonomy }}"></i>
-                    {{ .taxonomy }}
-                </h4>
-            </div>
-            <!--获取内容列表-->
-            <div class="row">
-                {{ range .links }}
-                <div class="url-card col-6  col-sm-6 col-md-4 col-xl-5a col-xxl-6a">
-                    <div class="url-body default">
-                        <a href="{{ .url }}" target="_blank" data-id="" data-url="{{ .url }}" 
-                        class="card no-c mb-4" data-toggle="tooltip" data-placement="bottom" data-original-title="{{ .description }}">
-                            <div class="card-body">
-                                <div class="url-content d-flex align-items-center">
-                                    <div class="url-img mr-2 d-flex align-items-center justify-content-center">
-                                        {{ if findRE "http.*?(.|\n)*?" .logo }}
-					    {{ if $.Site.Params.defaultLogo }}
-					    <img   src="{{ .logo }}" 
-                                                onerror="javascript:this.src='{{ $.Site.Params.defaultLogo }}'" alt="{{ .title }}">
-					    {{ else }}
-                                            <img   src="{{ .logo }}" 
-                                                onerror="javascript:this.src='{{ .logo }}'" alt="{{ .title }}">
-					    {{ end }}
-                                        {{ else }}
-					    {{ if $.Site.Params.defaultLogo }}
-                                            <img   src="{{ $.Site.Params.logosPath }}/{{ .logo }}" 
-                                                onerror="javascript:this.src='{{ $.Site.Params.defaultLogo }}'" alt="{{ .title }}">
-					    {{ else }}
-                                            <img   src="{{ $.Site.Params.logosPath }}/{{ .logo }}" 
-                                                onerror="javascript:this.src='{{ $.Site.Params.logosPath }}/{{ .logo }}'" alt="{{ .title }}">
-					    {{ end }}
-                                        {{ end }}
-                                    </div>
-                                    <div class="url-info flex-fill">
-                                        <div class="text-sm overflowClip_1">
-                                            <strong>{{ .title }}</strong>
-                                        </div>
-                                        <p class="overflowClip_1 m-0 text-muted text-xs">{{ .description }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                        <a href="{{ .url }}" class="togo text-center text-muted is-views" data-id="689"
-                            data-toggle="tooltip" data-placement="right" title="直达" rel="nofollow">
+                           data-toggle="tooltip" data-placement="right" title="直达" aria-label="直达 {{ .title }}" rel="nofollow">
                             <i class="fa-solid fa-circle-right"></i>
                         </a>
                     </div>
@@ -113,7 +45,6 @@
                 {{ end }}
             </div>
             <br />
-            <!--END {{ .taxonomy }} -->
         {{ end }}
     {{ end }}
 </div>
