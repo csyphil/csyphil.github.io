@@ -18,8 +18,8 @@
                     {{ $src = relURL (printf "%s/%s" $.Site.Params.logosPath $src) }}
                 {{ end }}
                 <div class="url-card col-6 col-sm-6 col-md-4 col-xl-5a col-xxl-6a">
-                    <div class="url-body default">
-                        <a href="{{ .url }}" target="_blank" rel="noopener" data-id="" data-url="{{ .url }}"
+                    <div class="url-body">
+                        <a href="{{ .url }}" target="_blank" rel="noopener"
                            class="card no-c mb-4" data-toggle="tooltip" data-placement="bottom" data-original-title="{{ .description }}">
                             <div class="card-body">
                                 <div class="url-content d-flex align-items-center">
@@ -37,10 +37,6 @@
                                     </div>
                                 </div>
                             </div>
-                        </a>
-                        <a href="{{ .url }}" class="togo text-center text-muted is-views" data-id="689"
-                           data-toggle="tooltip" data-placement="right" title="直达" aria-label="直达 {{ .title }}" rel="nofollow">
-                            <i class="fa-solid fa-circle-right"></i>
                         </a>
                     </div>
                 </div>

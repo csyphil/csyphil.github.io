@@ -2,7 +2,11 @@
     $(document).ready(function(){
         intoSearch();
         stickFooter();
-        $('[data-toggle="tooltip"]').tooltip({trigger:'hover'});
+        // 卡片共用悬浮事件，首次悬停时才初始化该卡片的简介。
+        $('#content').tooltip({
+            selector: 'a.card[data-toggle="tooltip"]',
+            trigger: 'hover'
+        });
     });
 
     var wid = 0;
