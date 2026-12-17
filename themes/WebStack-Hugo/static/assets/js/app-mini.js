@@ -9,31 +9,10 @@
         });
     });
 
-    var wid = 0;
-
-    $(window).resize(function(){
-        clearTimeout(wid);
-        wid = setTimeout(go_resize,200);
-    });
-
-    function go_resize(){
-        stickFooter();
-        trigger_resizable(false);
-    }
-
-    $(window).scroll(function(){
-        if($(this).scrollTop() >= 50){
-            $('#go-to-up').fadeIn(200);
-            $('.big-header-banner').addClass('header-bg');
-        }else{
-            $('#go-to-up').fadeOut(200);
-            $('.big-header-banner').removeClass('header-bg');
-        }
-    });
-
-    $('.go-up').click(function(){
-        $('body,html').animate({scrollTop:0},500);
-        return false;
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(stickFooter, 200);
     });
 
     function stickFooter(){
@@ -51,107 +30,198 @@
         }
     }
 
-    var isMin = false;
-
-    function trigger_resizable(isNoAnim){
-        if(!isMin && $(window).width() > 767.98){
-            $('#mini-button').prop('checked',false);
-            trigger_lsm_mini(isNoAnim);
-            isMin = true;
-        }else if($(window).width() < 767.98 && $('#sidebar').hasClass('mini-sidebar')){
-            $('#sidebar').removeClass('mini-sidebar');
-            isMin = false;
-        }
-    }
-
-    $('.sidebar-menu-inner a').on('click',function(){
-        if(!$('.sidebar-nav').hasClass('mini-sidebar')){
-            $(this).parent('li').siblings('li.sidebar-item').children('ul').slideUp(200);
-
-            if($(this).next().css('display') == 'none'){
-                $(this).next('ul').slideDown(200);
-                $(this).parent('li').addClass('sidebar-show').siblings('li').removeClass('sidebar-show');
-            }else{
-                $(this).next('ul').slideUp(200);
-                $(this).parent('li').removeClass('sidebar-show');
+    // 每个分区只关联一个实际入口。带子菜单的父链接与第一项共用锚点。
+    function initSidebar() {
+        const nav = document.getElementById('sidebar');
+        const toggle = document.getElementById('mini-button');
+        const items = nav?.querySelectorAll('.sidebar-item') || [];
+        const sections = [];
+        for (const item of items) {
+            const parent = item.firstElementChild;
+            parent.setAttribute('aria-label', parent.querySelector('span').textContent);
+            const children = item.querySelectorAll('ul a');
+            for (const link of children.length ? children : [parent]) {
+                const anchor = document.getElementById(link.hash.slice(1));
+                const group = anchor?.closest('.site-group');
+                if (group) sections.push({item, link, group});
             }
         }
-    });
 
-    $('#mini-button').on('click',function(){
-        trigger_lsm_mini(false);
-    });
-
-    function trigger_lsm_mini(isNoAnim){
-        if($('.header-mini-btn input[type="checkbox"]').prop('checked')){
-            $('.sidebar-nav').removeClass('mini-sidebar');
-            $('.sidebar-menu ul ul').css('display','none');
-
-            if(isNoAnim){
-                $('.sidebar-nav').removeClass('animate-nav');
-                $('.sidebar-nav').width(220);
-            }else{
-                $('.sidebar-nav').addClass('animate-nav');
-                $('.sidebar-nav').stop().animate({width:170},200);
+        // 只在停留时显示浮层。每个分类首次打开时复制一次，后续复用。
+        const panels = new Map();
+        const popup = document.createElement('div');
+        popup.className = 'sidebar-popup second sidebar-menu-inner text-sm';
+        popup.hidden = true;
+        if (items.length) document.body.append(popup);
+        let hoverTimer, current;
+        function closePopup() {
+            clearTimeout(hoverTimer);
+            popup.hidden = true;
+        }
+        function syncPopup() {
+            if (popup.hidden) return;
+            for (const link of popup.querySelectorAll('a')) {
+                if (link.hash === current?.link.hash && !link.classList.contains('change-href')) {
+                    link.setAttribute('aria-current', 'location');
+                } else link.removeAttribute('aria-current');
             }
-        }else{
-            $('.sidebar-item.sidebar-show').removeClass('sidebar-show');
-            $('.sidebar-menu ul').removeAttr('style');
-            $('.sidebar-nav').addClass('mini-sidebar');
-
-            $('.sidebar-nav .change-href').each(function(){
-                $(this).attr('href',$(this).data('change'));
+        }
+        function openPopup(item) {
+            if (!nav.classList.contains('mini-sidebar')) return;
+            if (!panels.has(item)) {
+                const panel = document.createElement('div');
+                for (const child of item.children) panel.append(child.cloneNode(true));
+                panels.set(item, panel);
+            }
+            const panel = panels.get(item);
+            if (popup.firstElementChild !== panel) popup.replaceChildren(panel);
+            popup.hidden = false;
+            syncPopup();
+            const row = item.getBoundingClientRect();
+            const top = Math.max(4, Math.min(row.top + 2, window.innerHeight - popup.offsetHeight - 6));
+            popup.style.top = top + 'px';
+            popup.style.setProperty('--arrow-y', (row.top + row.height / 2 - top - 8) + 'px');
+        }
+        function leave() {
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(closePopup, 170);
+        }
+        for (const item of items) {
+            item.addEventListener('mouseenter', () => {
+                if (!nav.classList.contains('mini-sidebar')) return;
+                clearTimeout(hoverTimer);
+                hoverTimer = setTimeout(() => openPopup(item), 100);
             });
-
-            if(isNoAnim){
-                $('.sidebar-nav').removeClass('animate-nav');
-                $('.sidebar-nav').width(60);
-            }else{
-                $('.sidebar-nav').addClass('animate-nav');
-                $('.sidebar-nav').stop().animate({width:60},200);
-            }
+            item.addEventListener('mouseleave', leave);
         }
+        popup.addEventListener('mouseenter', () => clearTimeout(hoverTimer));
+        popup.addEventListener('mouseleave', leave);
+        nav?.querySelector('.sidebar-menu')?.addEventListener('scroll', closePopup, {passive: true});
+        window.addEventListener('blur', closePopup);
+        $('#search-modal').on('show.bs.modal', closePopup);
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const desktop = window.matchMedia('(min-width: 768px)');
+        function setExpanded(expanded) {
+            closePopup();
+            toggle.checked = expanded;
+            nav.classList.toggle('mini-sidebar', !expanded && desktop.matches);
+            $(nav).stop(true).animate({width: expanded ? 170 : 60}, reduced.matches ? 0 : 200);
+            $(nav).find('.sidebar-item').removeClass('sidebar-show')
+                .children('ul').stop(true, true).removeAttr('style');
+        }
+        if (nav && toggle) {
+            toggle.addEventListener('change', () => setExpanded(toggle.checked));
+            desktop.addEventListener('change', () => setExpanded(false));
+        }
+        $(nav).on('click', '.sidebar-item > a', function() {
+            if (nav.classList.contains('mini-sidebar')) return;
+            const row = $(this).parent();
+            const time = reduced.matches ? 0 : 180;
+            row.siblings('.sidebar-show').removeClass('sidebar-show')
+                .children('ul').stop(true, true).slideUp(time);
+            const sub = row.children('ul');
+            if (sub.length) {
+                sub.stop(true, true).slideToggle(time);
+                row.toggleClass('sidebar-show');
+            }
+        });
+
+        // 滚动时只读分区位置，不遍历书签。样式仅在当前分类变化时更新。
+        function mark(section) {
+            if (section === current) return;
+            current?.item.classList.remove('is-current');
+            current?.link.removeAttribute('aria-current');
+            current = section;
+            current?.item.classList.add('is-current');
+            current?.link.setAttribute('aria-current', 'location');
+            syncPopup();
+        }
+
+        const page = document.scrollingElement || document.documentElement;
+        const offset = 90;
+        let frame, jumping = false, atEnd, scrolled;
+        function update() {
+            frame = 0;
+            const belowHeader = page.scrollTop >= 50;
+            if (belowHeader !== scrolled) {
+                scrolled = belowHeader;
+                $('.big-header-banner').toggleClass('header-bg', scrolled);
+                const button = $('#go-to-up').stop(true, true);
+                if (scrolled) button.fadeIn(180);
+                else button.fadeOut(120);
+            }
+            if (jumping) return;
+            const bottom = page.scrollTop > 0 && page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
+            // 大屏上最后几个分类可能共用同一滚动终点，优先保留刚点击的分类。
+            if (bottom && atEnd) return mark(atEnd);
+            atEnd = null;
+            let active;
+            for (const section of sections) {
+                if (section.group.hidden) continue;
+                if (!bottom && active && section.group.getBoundingClientRect().top > offset + 12) break;
+                active = section;
+            }
+            mark(active);
+        }
+        function schedule() {
+            if (!frame) frame = requestAnimationFrame(update);
+        }
+        function interrupt() {
+            if (!jumping) return;
+            $(page).stop(true);
+            jumping = false;
+            atEnd = null;
+            schedule();
+        }
+        function refresh() {
+            interrupt();
+            atEnd = null;
+            schedule();
+        }
+        function jump(section) {
+            interrupt();
+            const max = page.scrollHeight - page.clientHeight;
+            const y = section ? section.group.getBoundingClientRect().top + page.scrollTop - offset : 0;
+            const target = Math.max(0, Math.min(max, y));
+            const distance = Math.abs(target - page.scrollTop);
+            const duration = distance <= window.innerHeight ? 175 : 300;
+            atEnd = section && target === max ? section : null;
+            if (section) mark(section);
+            if (reduced.matches || distance < 2) {
+                page.scrollTop = target;
+                schedule();
+                return;
+            }
+            jumping = true;
+            $(page).animate({scrollTop: target}, duration, 'swing', () => {
+                jumping = false;
+                schedule();
+            });
+        }
+        $(document).on('click', 'a.smooth', function(event) {
+            const section = sections.find(entry => entry.link.hash === this.hash);
+            if (!section) return;
+            event.preventDefault();
+            // 父分类点击后仍可直接向右移动，继续选择子分类。
+            if (!this.classList.contains('change-href')) closePopup();
+            jump(section);
+        });
+        $('.go-up').on('click', () => jump(null));
+        for (const type of ['wheel', 'touchstart', 'pointerdown']) {
+            window.addEventListener(type, interrupt, {passive: true, capture: true});
+        }
+        window.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closePopup();
+            if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Escape'].includes(event.key)) interrupt();
+        });
+        window.addEventListener('scroll', schedule, {passive: true});
+        window.addEventListener('resize', () => { closePopup(); refresh(); });
+        window.addEventListener('pageshow', refresh);
+        schedule();
+        return refresh;
     }
-
-    $(document).on(
-        'mouseover',
-        '.mini-sidebar .sidebar-menu ul:first>li,.mini-sidebar .flex-bottom ul:first>li',
-        function(){
-            var offset = $(this).parents('.flex-bottom').length != 0 ? -3 : 2;
-
-            if($(".sidebar-popup.second").length == 0){
-                $("body").append("<div class='second sidebar-popup sidebar-menu-inner text-sm'><div></div></div>");
-            }
-
-            $(".sidebar-popup.second>div").html($(this).html());
-            $(".sidebar-popup.second").show();
-
-            var top = $(this).offset().top - $(window).scrollTop() + offset;
-            var d = $(window).height() - $(".sidebar-popup.second>div").height();
-
-            if(d - top <= 0){
-                top = d >= 0 ? d - 8 : 0;
-            }
-
-            $(".sidebar-popup.second").stop().animate({"top":top},50);
-        }
-    );
-
-    $(document).on(
-        'mouseleave',
-        '.mini-sidebar .sidebar-menu ul:first, .mini-sidebar .slimScrollBar,.second.sidebar-popup',
-        function(){
-            $(".sidebar-popup.second").hide();
-        }
-    );
-
-    $(document).on(
-        'mouseover',
-        '.mini-sidebar .slimScrollBar,.second.sidebar-popup',
-        function(){
-            $(".sidebar-popup.second").show();
-        }
-    );
+    const refreshSidebar = initSidebar();
 
     // 仅在第一次站内查询时读取现有卡片，后续输入直接复用索引。
     const topField = document.getElementById('search-text');
@@ -242,6 +312,7 @@
     function filterPage(value) {
         resetSelection();
         const matches = findSites(value, true);
+        refreshSidebar();
         pageLinks = value.trim() ? matches.map(site => site.link) : [];
         summary.hidden = !value.trim();
         summary.querySelector('span').textContent = summary.hidden ? '' :

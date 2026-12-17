@@ -1,10 +1,48 @@
 /*调整全局字体大小*/
 body,html{font-size:16px;}
 
-/*左导航悬浮sidebar-menu-inner宽度调整为90px*/
-.sidebar-popup.sidebar-menu-inner > div > ul > li.sidebar-item>ul{position:absolute;top:0px;left:10px;width:90px;z-index:99}
-.sidebar-popup.sidebar-menu-inner ul{width:90px}
-.sidebar-popup.sidebar-menu-inner ul li{width:90px}
+/* 左栏沿用原有尺寸，高亮不占用额外的布局空间。 */
+#sidebar, .sidebar-popup.second {
+    --nav-current: #086955;
+    --nav-tint: #e3f5ee;
+    --nav-edge: #138665;
+}
+.io-black-mode #sidebar, .io-black-mode .sidebar-popup.second {
+    --nav-current: #93f1d3;
+    --nav-tint: #203e38;
+    --nav-edge: #20c997;
+}
+#sidebar .sidebar-item > a, #sidebar .sidebar-item li > a {
+    transition: color .12s, background-color .12s, box-shadow .12s;
+}
+#sidebar .sidebar-item.is-current > a,
+#sidebar .sidebar-item li > a[aria-current],
+.sidebar-popup.second.sidebar-menu-inner > div a[aria-current] {
+    background-color: var(--nav-tint);
+    color: var(--nav-current);
+    box-shadow: inset 3px 0 var(--nav-edge);
+}
+.sidebar-popup.second {
+    z-index: 1082;
+    max-width: calc(100vw - 64px);
+}
+.sidebar-popup.second::before { top: var(--arrow-y); }
+.sidebar-popup.second > div {
+    max-height: calc(100vh - 16px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .14);
+}
+.sidebar-popup.second ul, .sidebar-popup.second ul li {
+    min-width: 90px;
+    width: max-content;
+}
+.sidebar-popup.second > div a { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+    #sidebar, #sidebar *, #sidebar + .main-content, #sidebar + .main-content .page-header {
+        transition: none;
+    }
+}
 
 /*隐藏左导航滚动条scrollbar*/
 .sidebar-menu.flex-fill::-webkit-scrollbar{display:none}

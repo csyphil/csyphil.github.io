@@ -8,25 +8,5 @@ var theme = {
 </script>
 <script type='text/javascript' src='{{ relURL "assets/js/popper.min.js" }}' id='popper-js'></script>
 <script type='text/javascript' src='{{ relURL "assets/js/bootstrap.min-4.3.1.js" }}' id='bootstrap-js'></script>
-<script type='text/javascript' src='{{ relURL "assets/js/app-mini.js" }}?v=5' id='appmini-js'></script>
-<script>
-    $(document).ready(() => {
-        // 平滑滚动与侧边栏锚点导航
-        $(document).on('click', 'a.smooth', function(ev) {
-            const href = $(this).attr('href');
-            if (!href || href.charAt(0) !== '#') {
-                return;
-            }
-
-            ev.preventDefault();
-
-            const target = document.getElementById(href.substring(1));
-            if (target) {
-                $('html, body').stop().animate({
-                    scrollTop: $(target).offset().top - 90
-                }, 500, 'swing');
-            }
-        });
-    });
-</script>
+<script type='text/javascript' src='{{ relURL "assets/js/app-mini.js" }}?v=6' id='appmini-js'></script>
 </html>
