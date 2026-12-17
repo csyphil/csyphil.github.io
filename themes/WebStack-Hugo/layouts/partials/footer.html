@@ -8,40 +8,9 @@ var theme = {
 </script>
 <script type='text/javascript' src='{{ relURL "assets/js/popper.min.js" }}' id='popper-js'></script>
 <script type='text/javascript' src='{{ relURL "assets/js/bootstrap.min-4.3.1.js" }}' id='bootstrap-js'></script>
-<script type='text/javascript' src='{{ relURL "assets/js/app-mini.js" }}?v=4' id='appmini-js'></script>
+<script type='text/javascript' src='{{ relURL "assets/js/app-mini.js" }}?v=5' id='appmini-js'></script>
 <script>
     $(document).ready(() => {
-        // 打开搜索弹窗后自动聚焦
-        $('#search-modal').on('shown.bs.modal', function(){
-            $('#m_search-text').focus();
-        });
-
-        // 按 / 根据顶部搜索框是否可见选择搜索入口
-        $(document).on('keydown', function(ev){
-            if(
-                ev.key !== '/' ||
-                $(ev.target).is('input, textarea, select, [contenteditable="true"]')
-            ){
-                return;
-            }
-
-            ev.preventDefault();
-
-            const search = document.getElementById('search-text');
-
-            if(search){
-                const rect = search.getBoundingClientRect();
-                const center = rect.top + rect.height / 2;
-
-                if(center >= 0 && center <= window.innerHeight){
-                    search.focus();
-                    return;
-                }
-            }
-
-            $('#search-modal').modal('show');
-        });
-
         // 平滑滚动与侧边栏锚点导航
         $(document).on('click', 'a.smooth', function(ev) {
             const href = $(this).attr('href');

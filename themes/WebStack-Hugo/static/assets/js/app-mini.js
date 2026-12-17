@@ -200,34 +200,96 @@
         return matches;
     }
 
-    function filterPage(value) {
-        const count = findSites(value, true).length;
-        summary.hidden = !value.trim();
-        summary.querySelector('span').textContent = summary.hidden ? '' :
-            count ? '找到 ' + count + ' 个网站' : '没有匹配的网站，试试其他关键词';
+    const modal = document.getElementById('search-modal');
+    const resultList = document.getElementById('bookmark-results');
+    const resultCount = document.getElementById('bookmark-count');
+    let temporary = null;
+    let pageLinks = [];
+    let selected = null;
+
+    function resetSelection() {
+        if (!selected) return;
+        selected.link.classList.remove('bookmark-selected');
+        if (selected.field === modalField) {
+            selected.link.setAttribute('aria-selected', 'false');
+            modalField.removeAttribute('aria-activedescendant');
+        } else {
+            summary.querySelector('span').textContent = '找到 ' + pageLinks.length + ' 个网站';
+        }
+        selected = null;
     }
 
-    // 弹窗先展示候选，按回车才筛选页面，避免打字时滚动位置跳动。
+    function moveSelection(field, step) {
+        const popup = field === modalField;
+        const links = popup ? resultList.children : pageLinks;
+        if (!links.length) return;
+        const old = selected && selected.field === field ? selected.index : (step > 0 ? -1 : links.length);
+        const index = Math.max(0, Math.min(old + step, links.length - 1));
+        resetSelection();
+        const link = links[index];
+        selected = {field, index, link};
+        link.classList.add('bookmark-selected');
+        if (popup) {
+            link.setAttribute('aria-selected', 'true');
+            field.setAttribute('aria-activedescendant', link.id);
+        } else {
+            summary.querySelector('span').textContent =
+                (index + 1) + ' / ' + links.length + ' · ' + link.querySelector('strong').textContent;
+        }
+        link.scrollIntoView({block: 'nearest', inline: 'nearest'});
+    }
+
+    function filterPage(value) {
+        resetSelection();
+        const matches = findSites(value, true);
+        pageLinks = value.trim() ? matches.map(site => site.link) : [];
+        summary.hidden = !value.trim();
+        summary.querySelector('span').textContent = summary.hidden ? '' :
+            matches.length ? '找到 ' + matches.length + ' 个网站' : '没有匹配的网站，试试其他关键词';
+    }
+
+    // 显示区域可滚动，按书签原始顺序遍历全部结果。
     function suggest(value) {
-        suggestions.replaceChildren();
+        resetSelection();
+        resultList.replaceChildren();
+        resultCount.textContent = '';
         suggestions.hidden = !value.trim();
+        if (localMode || temporary) {
+            modalField.setAttribute('role', 'combobox');
+            modalField.setAttribute('aria-autocomplete', 'list');
+            modalField.setAttribute('aria-controls', resultList.id);
+            modalField.setAttribute('aria-expanded', String(!suggestions.hidden));
+        } else {
+            for (const attr of ['role', 'aria-controls', 'aria-autocomplete', 'aria-expanded']) {
+                modalField.removeAttribute(attr);
+            }
+        }
         if (suggestions.hidden) return;
         const matches = findSites(value, false);
-        const label = document.createElement('div');
-        label.className = 'text-muted text-sm mb-2';
-        label.textContent = matches.length
-            ? '找到 ' + matches.length + ' 个网站，按回车在首页查看'
+        resultCount.textContent = matches.length
+            ? '找到 ' + matches.length + ' 个网站' + (temporary ? '' : '，未选中时按回车在首页查看')
             : '没有匹配的网站，试试其他关键词';
-        suggestions.append(label);
-        for (const site of matches.slice(0, 5)) {
+        const items = document.createDocumentFragment();
+        for (const [index, site] of matches.entries()) {
             const link = document.createElement('a');
+            link.id = 'bookmark-option-' + index;
+            link.setAttribute('role', 'option');
+            link.setAttribute('aria-selected', 'false');
+            link.tabIndex = -1;
             link.href = site.link.href;
             link.target = '_blank';
             link.rel = 'noopener';
-            link.className = 'd-block text-truncate py-1';
-            link.textContent = site.title + ' · ' + site.section;
-            suggestions.append(link);
+            link.className = 'bookmark-option';
+            const title = document.createElement('span');
+            title.className = 'text-truncate';
+            title.textContent = site.title;
+            const category = document.createElement('small');
+            category.textContent = site.section;
+            link.append(title, category);
+            items.append(link);
         }
+        resultList.append(items);
+        resultList.scrollTop = 0;
     }
 
     function clearFilter() {
@@ -236,23 +298,95 @@
         suggest('');
     }
 
-    if (topField && modalField && summary && suggestions) {
+    // 临时入口只借用弹窗，既不勾选搜索引擎也不写入 searchlist。
+    function openBookmarks() {
+        if (!temporary) {
+            temporary = {
+                value: modalField.value,
+                hint: modalField.placeholder,
+                focus: document.activeElement,
+                fade: modal.classList.contains('fade')
+            };
+            // 快捷弹窗立即聚焦，不让紧接着输入的字符落入原搜索框。
+            modal.classList.remove('fade');
+            modal.classList.add('bookmark-quick');
+            modalField.value = '';
+            modalField.placeholder = '搜索书签名称、域名或分类';
+            suggest('');
+        }
+        if (modal.classList.contains('show')) modalField.focus();
+        else $('#search-modal').modal('show');
+    }
+
+    function searchShortcut(event) {
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+            event.altKey || event.metaKey || event.shiftKey) return;
+        const quick = event.ctrlKey && (event.code === 'Slash' || event.key === '/');
+        if (!quick && (event.ctrlKey || event.key !== '/')) return;
+        const target = event.target;
+        if ((target.isContentEditable || target.matches?.('input, textarea, select')) &&
+            !(quick && (target === topField || target === modalField))) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (quick) {
+            openBookmarks();
+        } else if (modal.classList.contains('show')) {
+            modalField.focus();
+        } else {
+            const rect = topField.getBoundingClientRect();
+            const center = rect.top + rect.height / 2;
+            if (center >= 0 && center <= window.innerHeight) topField.focus();
+            else $('#search-modal').modal('show');
+        }
+    }
+
+    if (topField && modalField && summary && suggestions && resultList && resultCount && modal) {
+        document.addEventListener('keydown', searchShortcut);
         for (const field of [topField, modalField]) {
+            const popup = field === modalField;
+            const active = () => localMode || (popup && temporary);
             const refresh = () => {
-                if (!localMode) return;
-                if (field === topField) filterPage(field.value);
-                else suggest(field.value);
+                if (!active()) return;
+                if (popup) suggest(field.value);
+                else {
+                    if (selected && field.getBoundingClientRect().top < 74) field.scrollIntoView({block: 'center'});
+                    filterPage(field.value);
+                }
             };
             field.addEventListener('input', event => {
                 if (!event.isComposing) refresh();
             });
+            field.addEventListener('compositionstart', resetSelection);
             field.addEventListener('compositionend', refresh);
+            field.addEventListener('blur', resetSelection);
             field.addEventListener('keydown', event => {
-                if (!localMode || event.key !== 'Escape' || !field.value || event.isComposing) return;
-                event.preventDefault();
-                event.stopPropagation();
-                field.value = '';
-                refresh();
+                if (event.isComposing || event.keyCode === 229) {
+                    // 中文输入法选词期间，Esc 只交给输入法，避免 Bootstrap 关闭弹窗。
+                    if (event.key === 'Escape') event.stopPropagation();
+                    return;
+                }
+                if (!active() || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (event.repeat) return;
+                    if (field.value) {
+                        field.value = '';
+                        refresh();
+                        if (!popup) topField.scrollIntoView({block: 'center'});
+                    } else if (popup) $('#search-modal').modal('hide');
+                } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    if (!field.value.trim()) return;
+                    event.preventDefault();
+                    moveSelection(field, event.key === 'ArrowDown' ? 1 : -1);
+                } else if (event.key === 'Enter' && (event.repeat || selected?.field === field)) {
+                    event.preventDefault();
+                    if (event.repeat) return;
+                    const link = selected.link;
+                    resetSelection();
+                    link.click();
+                    if (popup) $('#search-modal').modal('hide');
+                }
             });
         }
         summary.querySelector('button').addEventListener('click', () => {
@@ -264,9 +398,20 @@
             if (localMode && !summary.hidden && event.target.closest('a.smooth')) clearFilter();
         }, true);
         $('#search-modal').on('show.bs.modal', () => {
-            if (!localMode) return;
+            if (!localMode || temporary) return;
             modalField.value = topField.value;
             suggest(modalField.value);
+        }).on('shown.bs.modal', () => modalField.focus())
+          .on('hidden.bs.modal', () => {
+            const saved = temporary;
+            temporary = null;
+            suggest('');
+            if (!saved) return;
+            modal.classList.remove('bookmark-quick');
+            if (saved.fade) modal.classList.add('fade');
+            modalField.value = saved.value;
+            modalField.placeholder = saved.hint;
+            saved.focus?.focus({preventScroll: true});
         });
     }
 
@@ -278,8 +423,9 @@
             || choices.find(input => input.name === 'type');
         if (!current) return;
         const nextLocal = current.value === '#local';
-        if (localMode && !nextLocal) clearFilter();
+        const leavingLocal = localMode && !nextLocal;
         localMode = nextLocal;
+        if (leavingLocal) clearFilter();
 
         for (const input of choices) {
             if (input.id !== current.id && input.id !== 'm_' + current.id) continue;
@@ -326,6 +472,8 @@
 
     $(document).on('submit', '.super-search-fm', function(event) {
         event.preventDefault();
+        // 快捷弹窗不允许提交给原来选中的外部引擎。
+        if (temporary && this.contains(modalField)) return;
         const query = this.querySelector('.search-key').value.trim();
         if (!query) return;
         const engine = this.closest('.s-search').querySelector('.search-group input:checked');

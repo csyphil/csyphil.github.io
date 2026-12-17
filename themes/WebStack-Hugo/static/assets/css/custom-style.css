@@ -124,3 +124,51 @@ footer.main-footer .footer-text a:hover {
     outline: 2px solid #20c997;
     outline-offset: -2px;
 }
+
+/* 快捷搜索复用原弹窗，不改变普通搜索栏。 */
+.bookmark-heading, .bookmark-quick .hide-type-list, .bookmark-quick .super-search-fm button {
+    display: none;
+}
+.bookmark-quick .bookmark-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 12px 0;
+}
+.bookmark-heading small, .bookmark-option small { opacity: .76; }
+#bookmark-results {
+    max-height: min(13.75rem, 38vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+#bookmark-results .bookmark-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.75rem;
+    padding: 0 12px;
+    gap: 16px;
+    border-radius: 7px;
+    color: inherit;
+    text-decoration: none;
+}
+.bookmark-option small { flex-shrink: 0; }
+#bookmark-results .bookmark-option:hover { background: rgba(128, 128, 128, .12); }
+#bookmark-results .bookmark-option.bookmark-selected {
+    background: #e3f5ee;
+    color: #075d49;
+    box-shadow: inset 3px 0 #138665;
+}
+.io-black-mode #bookmark-results .bookmark-option.bookmark-selected {
+    background: #203e38;
+    color: #93f1d3;
+    box-shadow: inset 3px 0 #20c997;
+}
+.url-card .card.bookmark-selected {
+    outline: 3px solid #08795a;
+    outline-offset: 2px;
+    scroll-margin-block: 100px 20px;
+}
+.io-black-mode .url-card .card.bookmark-selected { outline-color: #47e1b2; }
