@@ -1,0 +1,4 @@
+# Hugo 本地构建产物
+/.hugo_build.lock
+/public/
+/resources/_gen/

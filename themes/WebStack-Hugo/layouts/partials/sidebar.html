@@ -9,7 +9,7 @@
                                 {{ range hugo.Data.webstack }}
                                     {{ if .list }}
                                     <li class="sidebar-item">
-                                        <a href="#{{ range first 1 .list }}{{ md5 .term }}{{ end }}" class="smooth change-href" data-change="#{{ range first 1 .list }}{{ md5 .term }}{{ end }}">    
+                                        <a href="#{{ range first 1 .list }}{{ md5 .term }}{{ end }}" class="smooth change-href">
                                             <i class="{{ .icon }} icon-fw icon-lg mr-2"></i>
                                             <span>{{ .taxonomy }}</span>
                                             <i class="fa-solid fa-chevron-right sidebar-more text-sm"></i>
